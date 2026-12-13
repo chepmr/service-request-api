@@ -1,5 +1,6 @@
 from drf_spectacular.utils import OpenApiExample, OpenApiResponse, extend_schema
 from rest_framework import generics, permissions
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .serializers import RegisterSerializer, UserSerializer
@@ -38,6 +39,8 @@ class RegisterView(generics.CreateAPIView):
 
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
     # Registering needs no token; skipping authentication also means an
     # expired token in the header does not block sign-up.
     authentication_classes = []
@@ -60,7 +63,9 @@ class RegisterView(generics.CreateAPIView):
     ],
 )
 class LoginView(TokenObtainPairView):
-    pass
+    # Stricter limit than other endpoints: slows down password guessing.
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
 
 @extend_schema(
@@ -69,7 +74,8 @@ class LoginView(TokenObtainPairView):
     description="Exchange a refresh token for a new access token.",
 )
 class RefreshView(TokenRefreshView):
-    pass
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
 
 @extend_schema(tags=["auth"])

@@ -4,6 +4,7 @@ Fixtures here are available to every test file without importing them.
 """
 
 import pytest
+from django.core.cache import cache
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -11,6 +12,15 @@ from accounts.models import User
 from service_requests.models import ServiceRequest
 
 TEST_PASSWORD = "test-pass-12345"
+
+
+@pytest.fixture(autouse=True)
+def clear_rate_limit_counters():
+    """Rate-limit counters live in the cache; start every test at zero so
+    tests never see each other's requests."""
+    cache.clear()
+    yield
+    cache.clear()
 
 
 @pytest.fixture(autouse=True)

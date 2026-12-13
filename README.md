@@ -4,7 +4,7 @@ A REST API for a small field-service business, such as an appliance-repair or bu
 
 Built with Django 5.2, Django REST Framework and JWT authentication. It's documented with OpenAPI (Swagger UI and Redoc) and covered by a pytest suite.
 
-> **Status:** the API features are complete (milestones 0–6 of [PLAN.md](PLAN.md)). Still to do: continuous integration on GitHub Actions and README screenshots.
+> **Status:** v1 is feature-complete. See [PLAN.md](PLAN.md) for the scope, milestones and acceptance criteria.
 
 ## Features
 
@@ -16,9 +16,20 @@ Built with Django 5.2, Django REST Framework and JWT authentication. It's docume
   - A request you cannot see returns `404`, so the API never reveals that it exists.
 - **Validated workflow:** status changes follow the diagram below. An impossible move returns `400`, and a move your role may not make returns `403`.
 - **Filtering, search, ordering and pagination.** Sorting by priority follows urgency, not alphabetical order.
+- **Rate limiting:** stricter limits on login and registration to slow down password guessing, plus per-user and per-IP limits elsewhere (`429 Too Many Requests`).
 - **Interactive documentation** at `/api/docs/` (Swagger UI) and `/api/redoc/`.
 - **Demo data in one command** and a ready-made **Postman collection**.
-- **Automated tests** covering every acceptance criterion in [PLAN.md](PLAN.md).
+- **Automated tests** covering every acceptance criterion in [PLAN.md](PLAN.md), run by **GitHub Actions** on every push. The build fails if coverage drops below 90%.
+
+## Screenshots
+
+Swagger UI lists every endpoint. Click **Authorize**, paste a token, and try them in the browser:
+
+![Swagger UI overview](docs/screenshots/swagger-overview.png)
+
+Each endpoint documents its rules, examples and error codes. This one is the status workflow:
+
+![Status endpoint documentation](docs/screenshots/swagger-status-endpoint.png)
 
 ## Quick start (about 5 minutes)
 
@@ -92,6 +103,8 @@ All endpoints are under `/api/v1/`. Every endpoint except registration and login
 
 There is no DELETE: requests are cancelled instead, so the business keeps a full history.
 
+**Rate limits:** login, token refresh and registration allow 20 calls per minute per IP address. Other endpoints allow 1000 calls per hour per user, and public pages such as the schema allow 60 per minute per IP. Going over a limit returns `429` with a `Retry-After` header.
+
 ### Workflow
 
 ```
@@ -137,6 +150,8 @@ pytest                       # run all tests
 pytest --cov                 # with a coverage report (settings in .coveragerc)
 ```
 
+GitHub Actions ([.github/workflows/tests.yml](.github/workflows/tests.yml)) runs the same suite on every push and pull request. It also runs Django's system checks, checks for missing migrations, and validates the OpenAPI schema.
+
 The suite uses real JWT tokens for API calls. It also checks that the OpenAPI schema is valid, that the request list always uses the same small number of database queries however many rows it shows, and that the demo data passes the same validation as real data.
 
 ## Project layout
@@ -153,6 +168,8 @@ service_requests/
     management/commands/seed_demo.py
 conftest.py           shared test fixtures (one user per role, API clients)
 docs/postman/         Postman collection
+docs/screenshots/     images used in this README
+.github/workflows/    continuous integration (tests on every push)
 ```
 
 ## Design decisions
@@ -162,4 +179,5 @@ docs/postman/         Postman collection
 - **One transition table** in `workflow.py` defines the whole workflow. A change to the workflow is a change to that table and its tests.
 - **Users with job history cannot be deleted** (`PROTECT`). Deactivate them instead, so the business always knows who requested and who did each job.
 - **Status changes lock the request's database row**, so two people acting at the same moment cannot leave it in an invalid state.
+- **Rate-limit counters use Django's cache.** The default in-memory cache works for a single process. A deployment with several processes should use a shared cache such as Redis.
 - **SQLite for now.** A move to PostgreSQL is planned; with the Django ORM it is mainly a settings change.

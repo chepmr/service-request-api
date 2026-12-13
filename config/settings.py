@@ -155,6 +155,21 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "config.pagination.StandardPagination",
     # OpenAPI schema generated from the code by drf-spectacular.
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # Rate limits (429 Too Many Requests when exceeded). Anonymous clients
+    # are limited per IP address, signed-in users per account. Login and
+    # registration have a stricter limit to slow down password guessing.
+    # Counters live in Django's cache: the default in-memory cache is per
+    # process, so a multi-process deployment should use a shared cache
+    # such as Redis.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/minute",
+        "user": "1000/hour",
+        "auth": "20/minute",
+    },
 }
 
 # OpenAPI docs: /api/schema/ (YAML), /api/docs/ (Swagger UI), /api/redoc/.
@@ -179,6 +194,7 @@ SPECTACULAR_SETTINGS = {
     ],
     "SWAGGER_UI_SETTINGS": {
         "persistAuthorization": True,  # keep the token after a page reload
+        "deepLinking": True,  # links such as /api/docs/#/requests/... open one endpoint
         "displayRequestDuration": True,
     },
 }
