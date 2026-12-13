@@ -1,7 +1,7 @@
 # Project plan: Service Request API
 
 Portfolio project 1 of the recommended plan in `../PROGRESS.md`.
-Started: 2026-12-09. Status: planning (no code yet).
+Started: 2026-12-09. Status: milestone 0 (setup) done on 2026-12-13.
 
 ## 1. Intended user and the problem
 
@@ -151,4 +151,4 @@ Docs and quality
 
 ## 7. How we work
 
-You write the code; I explain concepts, review each milestone and help debug. A portfolio project counts as evidence only if you can explain every part of it to a client.
+Since 2026-12-13, at your request, Claude writes the code and explains each milestone. A portfolio project counts as evidence only if you can explain every part of it to a client, so read each milestone's changes and ask about anything unclear before moving on.
