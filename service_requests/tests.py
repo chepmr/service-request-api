@@ -101,13 +101,16 @@ def test_customer_with_requests_cannot_be_deleted(make_request, customer):
         customer.delete()
 
 
-def test_deleting_technician_keeps_request_unassigned(make_request, technician):
-    request = make_request(status=Status.ASSIGNED, technician=technician)
+def test_technician_with_requests_cannot_be_deleted(make_request, technician):
+    make_request(status=Status.ASSIGNED, technician=technician)
 
+    with pytest.raises(ProtectedError):
+        technician.delete()
+
+
+def test_users_without_requests_can_be_deleted(customer, technician):
+    customer.delete()
     technician.delete()
-    request.refresh_from_db()
-
-    assert request.technician is None
 
 
 # --- Choice limits used by forms and the admin ---------------------------

@@ -82,10 +82,11 @@ class ServiceRequest(models.Model):
         related_name="service_requests",
         limit_choices_to={"role": User.Role.CUSTOMER},
     )
-    # SET_NULL: if a technician leaves, their jobs stay and can be reassigned.
+    # PROTECT: the business must always know who did a job. When a
+    # technician leaves, deactivate the account and reassign open jobs.
     technician = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
+        on_delete=models.PROTECT,
         null=True,
         blank=True,
         related_name="assigned_requests",

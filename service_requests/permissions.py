@@ -16,7 +16,12 @@ class ServiceRequestPermission(permissions.BasePermission):
       a manager while the request is open. Technicians never edit
       details; they change status through the workflow actions.
     - Closed requests (completed or cancelled) cannot be edited.
+    - Assign: managers only, checked here so other roles get 403 at once.
+    - Status changes: the rules depend on the current and target status,
+      so workflow.py decides them (400 or 403 with a specific message).
     """
+
+    WORKFLOW_ACTIONS = ("assign", "change_status")
 
     message = "You do not have permission to perform this action."
 
@@ -27,11 +32,16 @@ class ServiceRequestPermission(permissions.BasePermission):
         if view.action == "create":
             self.message = "Only customers can create service requests."
             return user.is_customer
+        if view.action == "assign":
+            self.message = "Only managers can assign technicians."
+            return user.is_manager
         return True
 
     def has_object_permission(self, request, view, obj):
         if request.method in permissions.SAFE_METHODS:
             return True
+        if view.action in self.WORKFLOW_ACTIONS:
+            return True  # workflow.py checks these in full
 
         user = request.user
         if obj.is_closed:

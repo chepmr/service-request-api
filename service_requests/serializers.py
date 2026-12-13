@@ -3,6 +3,7 @@ from rest_framework import serializers
 from accounts.models import User
 
 from .models import ServiceRequest
+from .workflow import SETTABLE_STATUSES
 
 
 class UserSummarySerializer(serializers.ModelSerializer):
@@ -48,3 +49,29 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+
+
+class AssignSerializer(serializers.Serializer):
+    """Body of POST /requests/{id}/assign/."""
+
+    technician = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.filter(role=User.Role.TECHNICIAN, is_active=True),
+        error_messages={
+            "does_not_exist": "User {pk_value} is not an active technician.",
+        },
+    )
+
+
+class StatusChangeSerializer(serializers.Serializer):
+    """Body of POST /requests/{id}/status/."""
+
+    status = serializers.ChoiceField(
+        choices=[(s.value, s.label) for s in SETTABLE_STATUSES],
+        error_messages={
+            "invalid_choice": (
+                "'{input}' cannot be set here. Use one of: "
+                + ", ".join(s.value for s in SETTABLE_STATUSES)
+                + ". Use the assign action to assign a technician."
+            ),
+        },
+    )
