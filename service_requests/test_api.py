@@ -20,7 +20,8 @@ def detail_url(request_id):
 
 
 def ids(response):
-    return sorted(item["id"] for item in response.data)
+    """Sorted ids on the current page of a paginated list response."""
+    return sorted(item["id"] for item in response.data["results"])
 
 
 @pytest.fixture
@@ -101,7 +102,7 @@ def test_manager_list_contains_all_requests(client_for, manager, jobs):
 def test_list_is_newest_first(client_for, manager, jobs):
     response = client_for(manager).get(LIST_URL)
 
-    returned = [item["id"] for item in response.data]
+    returned = [item["id"] for item in response.data["results"]]
     assert returned == [
         jobs["b_done"].id,
         jobs["b_assigned"].id,
@@ -115,11 +116,12 @@ def test_list_does_not_run_a_query_per_request(
 ):
     client = client_for(manager)
 
-    # 1 query to load the user from the token + 1 for the list with joins.
-    with django_assert_max_num_queries(2):
+    # 1 query to load the user from the token, 1 to count rows for
+    # pagination, 1 for the page with customer and technician joined.
+    with django_assert_max_num_queries(3):
         response = client.get(LIST_URL)
 
-    assert len(response.data) == 4
+    assert len(response.data["results"]) == 4
 
 
 # --- Visibility: detail -------------------------------------------------------

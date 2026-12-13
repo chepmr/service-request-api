@@ -1,9 +1,11 @@
 from django.db import transaction
-from rest_framework import exceptions, viewsets
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import exceptions, filters, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from . import workflow
+from .filters import ServiceRequestFilter, ServiceRequestOrdering
 from .models import ServiceRequest
 from .permissions import ServiceRequestPermission
 from .serializers import (
@@ -15,7 +17,8 @@ from .serializers import (
 
 class ServiceRequestViewSet(viewsets.ModelViewSet):
     """
-    /api/v1/requests/                GET list, POST create
+    /api/v1/requests/                GET list (filter, search, order, paginate),
+                                     POST create
     /api/v1/requests/{id}/           GET detail, PATCH / PUT edit details
     /api/v1/requests/{id}/assign/    POST {"technician": id}   (manager)
     /api/v1/requests/{id}/status/    POST {"status": "..."}     (see workflow.py)
@@ -28,10 +31,20 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
     permission_classes = [ServiceRequestPermission]
     http_method_names = ["get", "post", "put", "patch", "head", "options"]
 
+    # Listing: ?status=new&priority=high, ?search=boiler, ?ordering=-priority,
+    # ?page=2&page_size=50. See filters.py for every parameter.
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, ServiceRequestOrdering]
+    filterset_class = ServiceRequestFilter
+    search_fields = ["title", "description", "address"]
+    ordering = ["-created_at"]
+
     def get_queryset(self):
-        # Load customer and technician in the same query (no N+1 on lists).
-        return ServiceRequest.objects.visible_to(self.request.user).select_related(
-            "customer", "technician"
+        # visible_to() limits rows by role; filters can only narrow further.
+        # select_related loads customer and technician in the same query.
+        return (
+            ServiceRequest.objects.visible_to(self.request.user)
+            .with_priority_rank()
+            .select_related("customer", "technician")
         )
 
     def perform_create(self, serializer):

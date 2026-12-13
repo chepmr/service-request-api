@@ -25,6 +25,20 @@ class ServiceRequestQuerySet(models.QuerySet):
             return self.filter(customer=user)
         return self.none()
 
+    def with_priority_rank(self):
+        """Add `priority_rank` (low=0 ... urgent=3) so lists can sort by
+        urgency; sorting the text values would put "high" before "low"."""
+        Priority = self.model.Priority
+        return self.annotate(
+            priority_rank=models.Case(
+                models.When(priority=Priority.LOW, then=0),
+                models.When(priority=Priority.NORMAL, then=1),
+                models.When(priority=Priority.HIGH, then=2),
+                models.When(priority=Priority.URGENT, then=3),
+                output_field=models.IntegerField(),
+            )
+        )
+
 
 class ServiceRequest(models.Model):
     """A job a customer asks the business to do, such as repairing a boiler.

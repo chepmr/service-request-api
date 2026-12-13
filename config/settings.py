@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     # Third-party apps
     'rest_framework',
     'rest_framework_simplejwt',
+    'django_filters',
     # Local apps
     'accounts',
     'service_requests',
@@ -149,6 +150,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Every list is paginated: ?page=2&page_size=50 (max 100).
+    "DEFAULT_PAGINATION_CLASS": "config.pagination.StandardPagination",
 }
 
 # JWT: short-lived access tokens, longer refresh tokens.
