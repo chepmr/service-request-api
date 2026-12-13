@@ -5,6 +5,27 @@ from django.db import models
 from accounts.models import User
 
 
+class ServiceRequestQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        """Requests this user may see. One place decides visibility, so the
+        list, the detail view and every action stay consistent.
+
+        - customer: only their own requests
+        - technician: only requests assigned to them
+        - manager: everything
+        - anyone else (anonymous, unknown role): nothing
+        """
+        if not user or not user.is_authenticated:
+            return self.none()
+        if user.is_manager:
+            return self.all()
+        if user.is_technician:
+            return self.filter(technician=user)
+        if user.is_customer:
+            return self.filter(customer=user)
+        return self.none()
+
+
 class ServiceRequest(models.Model):
     """A job a customer asks the business to do, such as repairing a boiler.
 
@@ -26,6 +47,9 @@ class ServiceRequest(models.Model):
         NORMAL = "normal", "Normal"
         HIGH = "high", "High"
         URGENT = "urgent", "Urgent"
+
+    # Finished requests are read-only for everyone.
+    CLOSED_STATUSES = (Status.COMPLETED, Status.CANCELLED)
 
     # Statuses that only make sense once someone is responsible for the job.
     STATUSES_NEEDING_TECHNICIAN = (
@@ -71,11 +95,17 @@ class ServiceRequest(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    objects = ServiceRequestQuerySet.as_manager()
+
     class Meta:
         ordering = ["-created_at", "-id"]
 
     def __str__(self):
         return f"#{self.pk} {self.title} ({self.get_status_display()})"
+
+    @property
+    def is_closed(self):
+        return self.status in self.CLOSED_STATUSES
 
     def clean(self):
         errors = {}

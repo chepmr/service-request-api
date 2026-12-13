@@ -9,6 +9,7 @@ from django.urls import include, path
 
 api_v1_patterns = [
     path("auth/", include("accounts.urls")),
+    path("", include("service_requests.urls")),
 ]
 
 urlpatterns = [
