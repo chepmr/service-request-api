@@ -59,6 +59,11 @@ class ServiceRequestOrdering(OrderingFilter):
 
     ordering_fields = ("created_at", "updated_at", "priority", "status", "title")
     ordering_param = "ordering"
+    ordering_description = (
+        "Comma-separated fields; prefix with - for descending. Allowed: "
+        "created_at, updated_at, priority (by urgency), status, title. "
+        "Default: -created_at. Example: -priority,created_at"
+    )
 
     def get_ordering(self, request, queryset, view):
         ordering = super().get_ordering(request, queryset, view) or []

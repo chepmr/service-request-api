@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'django_filters',
+    'drf_spectacular',
     # Local apps
     'accounts',
     'service_requests',
@@ -152,6 +153,34 @@ REST_FRAMEWORK = {
     ],
     # Every list is paginated: ?page=2&page_size=50 (max 100).
     "DEFAULT_PAGINATION_CLASS": "config.pagination.StandardPagination",
+    # OpenAPI schema generated from the code by drf-spectacular.
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# OpenAPI docs: /api/schema/ (YAML), /api/docs/ (Swagger UI), /api/redoc/.
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Service Request API",
+    "DESCRIPTION": (
+        "Backend for a small field-service business. Customers submit service "
+        "requests, a manager assigns them to technicians, and technicians move "
+        "them through the workflow until they are completed.\n\n"
+        "**How to try it:** call `POST /api/v1/auth/token/` with a demo user "
+        "(see the README), copy the `access` token, click **Authorize** and "
+        "paste it. Every other endpoint then runs as that user."
+    ),
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Separate request and response schemas, so read-only fields such as
+    # `id` and `status` do not appear as inputs.
+    "COMPONENT_SPLIT_REQUEST": True,
+    "TAGS": [
+        {"name": "auth", "description": "Registration, login and your profile."},
+        {"name": "requests", "description": "Service requests and their workflow."},
+    ],
+    "SWAGGER_UI_SETTINGS": {
+        "persistAuthorization": True,  # keep the token after a page reload
+        "displayRequestDuration": True,
+    },
 }
 
 # JWT: short-lived access tokens, longer refresh tokens.
