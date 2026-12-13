@@ -1,7 +1,7 @@
 # Project plan: Service Request API
 
 Portfolio project 1 of the recommended plan in `../PROGRESS.md`.
-Started: 2026-12-09. Status: milestones 0–2 done on 2026-12-13 (setup, models and admin, authentication).
+Started: 2026-12-09. Status: milestones 0–3 done on 2026-12-13 (setup, models and admin, authentication, request endpoints and permissions).
 
 ## 1. Intended user and the problem
 
@@ -104,20 +104,20 @@ Rough effort: 2–4 weeks full-time. The real timeline depends on your weekly ho
 
 Authentication
 
-- [ ] An unauthenticated `GET /api/v1/requests/` returns 401.
+- [x] An unauthenticated `GET /api/v1/requests/` returns 401.
 - [x] A new customer can register, obtain an access and refresh token, and call `/api/v1/auth/me/`.
 
 Visibility and permissions
 
-- [ ] Customer A's request list contains only A's requests.
-- [ ] Customer A gets **404** for customer B's request (not 403, so the API does not reveal that it exists).
-- [ ] A technician's list contains only requests assigned to them.
-- [ ] A manager's list contains all requests.
+- [x] Customer A's request list contains only A's requests.
+- [x] Customer A gets **404** for customer B's request (not 403, so the API does not reveal that it exists).
+- [x] A technician's list contains only requests assigned to them.
+- [x] A manager's list contains all requests.
 - [ ] A customer or technician calling `assign` gets 403.
 
 Workflow
 
-- [ ] A customer can create a request; it starts as `new` with no technician, and the customer is set from the token rather than the request body.
+- [x] A customer can create a request; it starts as `new` with no technician, and the customer is set from the token rather than the request body.
 - [ ] A manager can assign a technician; the status becomes `assigned`.
 - [ ] Assigning a user who is not a technician returns 400.
 - [ ] The assigned technician can move `assigned → in_progress → completed`.
