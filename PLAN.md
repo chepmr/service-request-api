@@ -1,7 +1,7 @@
 # Project plan: Service Request API
 
 Portfolio project 1 of the recommended plan in `../PROGRESS.md`.
-Started: 2026-12-09. Status: milestones 0–3 done on 2026-12-13 (setup, models and admin, authentication, request endpoints and permissions).
+Started: 2026-12-09. Status: milestones 0–4 done on 2026-12-13 (setup, models and admin, authentication, request endpoints and permissions, workflow actions).
 
 ## 1. Intended user and the problem
 
@@ -17,17 +17,17 @@ Started: 2026-12-09. Status: milestones 0–3 done on 2026-12-13 (setup, models 
 |---|---|
 | Customer | Register, create requests, see **only their own** requests, cancel their own request while it is not yet in progress |
 | Technician | See **only requests assigned to them**, move them to `in_progress` and then to `completed` |
-| Manager | See all requests, assign a technician, cancel any request, filter and search everything |
+| Manager | See all requests, assign or reassign a technician (before work starts), cancel any open request, filter and search everything |
 
 ### Request workflow
 
 ```
 new ──(manager assigns)──> assigned ──(technician)──> in_progress ──(technician)──> completed
- │                            │
- └──────(customer or manager cancels)──> cancelled
+ │                            │                           │
+ └──(customer or manager)─────┴──────(manager only)───────┴──> cancelled
 ```
 
-Any other transition, such as `new → completed`, is rejected with **400 Bad Request**.
+A move that is not in the diagram, such as `new → completed`, is rejected with **400 Bad Request**. A move that exists but that the user's role may not make, such as a customer cancelling once work has started, is rejected with **403 Forbidden**. The rules live in `service_requests/workflow.py`.
 
 ## 2. First version (v1): clear boundaries
 
@@ -113,17 +113,17 @@ Visibility and permissions
 - [x] Customer A gets **404** for customer B's request (not 403, so the API does not reveal that it exists).
 - [x] A technician's list contains only requests assigned to them.
 - [x] A manager's list contains all requests.
-- [ ] A customer or technician calling `assign` gets 403.
+- [x] A customer or technician calling `assign` gets 403.
 
 Workflow
 
 - [x] A customer can create a request; it starts as `new` with no technician, and the customer is set from the token rather than the request body.
-- [ ] A manager can assign a technician; the status becomes `assigned`.
-- [ ] Assigning a user who is not a technician returns 400.
-- [ ] The assigned technician can move `assigned → in_progress → completed`.
-- [ ] A different technician cannot change the request.
-- [ ] `new → completed` and `completed → in_progress` return 400.
-- [ ] A customer can cancel their own request while it is `new` or `assigned`, but not once it is `in_progress`.
+- [x] A manager can assign a technician; the status becomes `assigned`.
+- [x] Assigning a user who is not a technician returns 400.
+- [x] The assigned technician can move `assigned → in_progress → completed`.
+- [x] A different technician cannot change the request.
+- [x] `new → completed` and `completed → in_progress` return 400.
+- [x] A customer can cancel their own request while it is `new` or `assigned`, but not once it is `in_progress`.
 
 Listing
 
