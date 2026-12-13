@@ -1,7 +1,7 @@
 # Project plan: Service Request API
 
 Portfolio project 1 of the recommended plan in `../PROGRESS.md`.
-Started: 2026-12-09. Status: milestones 0–4 done on 2026-12-13 (setup, models and admin, authentication, request endpoints and permissions, workflow actions).
+Started: 2026-12-09. Status: milestones 0–5 done on 2026-12-13 (setup, models and admin, authentication, request endpoints and permissions, workflow actions, listing).
 
 ## 1. Intended user and the problem
 
@@ -127,9 +127,9 @@ Workflow
 
 Listing
 
-- [ ] `?status=new&priority=high` returns only matching requests.
-- [ ] `?search=boiler` matches title or description.
-- [ ] `?ordering=-created_at` works; lists are paginated.
+- [x] `?status=new&priority=high` returns only matching requests.
+- [x] `?search=boiler` matches title or description.
+- [x] `?ordering=-created_at` works; lists are paginated.
 
 Docs and quality
 
