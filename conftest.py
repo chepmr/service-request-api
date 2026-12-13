@@ -4,6 +4,8 @@ Fixtures here are available to every test file without importing them.
 """
 
 import pytest
+from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from accounts.models import User
 from service_requests.models import ServiceRequest
@@ -50,6 +52,29 @@ def other_technician(make_user):
 @pytest.fixture
 def manager(make_user):
     return make_user("manager", User.Role.MANAGER)
+
+
+@pytest.fixture
+def api_client():
+    """An anonymous API client (no token)."""
+    return APIClient()
+
+
+@pytest.fixture
+def client_for():
+    """Return an API client that sends a real JWT access token for `user`.
+
+    Using a real token (rather than force_authenticate) means the tests
+    exercise the same authentication path a mobile app would.
+    """
+
+    def _client_for(user):
+        client = APIClient()
+        token = RefreshToken.for_user(user).access_token
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        return client
+
+    return _client_for
 
 
 @pytest.fixture
