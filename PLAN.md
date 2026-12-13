@@ -1,7 +1,7 @@
 # Project plan: Service Request API
 
 Portfolio project 1 of the recommended plan in `../PROGRESS.md`.
-Started: 2026-12-09. Status: milestone 0 (setup) done on 2026-12-13.
+Started: 2026-12-09. Status: milestones 0–2 done on 2026-12-13 (setup, models and admin, authentication).
 
 ## 1. Intended user and the problem
 
@@ -105,7 +105,7 @@ Rough effort: 2–4 weeks full-time. The real timeline depends on your weekly ho
 Authentication
 
 - [ ] An unauthenticated `GET /api/v1/requests/` returns 401.
-- [ ] A new customer can register, obtain an access and refresh token, and call `/api/v1/auth/me/`.
+- [x] A new customer can register, obtain an access and refresh token, and call `/api/v1/auth/me/`.
 
 Visibility and permissions
 
