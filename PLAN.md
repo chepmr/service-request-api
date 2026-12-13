@@ -1,7 +1,7 @@
 # Project plan: Service Request API
 
 Portfolio project 1 of the recommended plan in `../PROGRESS.md`.
-Started: 2026-12-09. Status: milestones 0–6 done on 2026-12-13 (setup, models and admin, authentication, request endpoints and permissions, workflow actions, listing, docs and demo data).
+Started: 2026-12-09. Status: milestones 0–6 done and milestone 7 nearly done on 2026-12-13. Rate limiting, CI workflow, coverage and README with screenshots are done; publishing to GitHub (and the first green CI run) is still to do.
 
 ## 1. Intended user and the problem
 
@@ -135,7 +135,7 @@ Docs and quality
 
 - [x] `/api/docs/` lists every endpoint, and you can click **Authorize**, paste a token and call endpoints.
 - [x] `python manage.py seed_demo` creates one demo user per role and sample requests.
-- [ ] `pytest --cov` passes with coverage ≥ 90%.
+- [x] `pytest --cov` passes with coverage ≥ 90%.
 - [ ] GitHub Actions runs the tests on every push and shows green.
 
 ## 6. Portfolio evidence to keep
