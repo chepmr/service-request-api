@@ -1,7 +1,7 @@
 # Project plan: Service Request API
 
 Portfolio project 1 of the recommended plan in `../PROGRESS.md`.
-Started: 2026-12-09. Status: milestones 0–5 done on 2026-12-13 (setup, models and admin, authentication, request endpoints and permissions, workflow actions, listing).
+Started: 2026-12-09. Status: milestones 0–6 done on 2026-12-13 (setup, models and admin, authentication, request endpoints and permissions, workflow actions, listing, docs and demo data).
 
 ## 1. Intended user and the problem
 
@@ -133,8 +133,8 @@ Listing
 
 Docs and quality
 
-- [ ] `/api/docs/` lists every endpoint, and you can click **Authorize**, paste a token and call endpoints.
-- [ ] `python manage.py seed_demo` creates one demo user per role and sample requests.
+- [x] `/api/docs/` lists every endpoint, and you can click **Authorize**, paste a token and call endpoints.
+- [x] `python manage.py seed_demo` creates one demo user per role and sample requests.
 - [ ] `pytest --cov` passes with coverage ≥ 90%.
 - [ ] GitHub Actions runs the tests on every push and shows green.
 
