@@ -148,7 +148,3 @@ Docs and quality
 
 **Honest portfolio claim (to use only once it is true):**
 "Built a REST API for a field-service business with Django REST Framework. It has JWT authentication, role-based and object-level permissions, a validated status workflow, filtering and search, OpenAPI/Swagger docs, and N pytest tests (≥ 90% coverage) running in GitHub Actions."
-
-## 7. How we work
-
-Since 2026-12-13, at your request, Claude writes the code and explains each milestone. A portfolio project counts as evidence only if you can explain every part of it to a client, so read each milestone's changes and ask about anything unclear before moving on.
