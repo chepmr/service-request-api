@@ -1,5 +1,7 @@
 # Service Request API
 
+[![tests](https://github.com/chepmr/service-request-api/actions/workflows/tests.yml/badge.svg)](https://github.com/chepmr/service-request-api/actions/workflows/tests.yml)
+
 A REST API for a small field-service business, such as an appliance-repair or building-maintenance company. Customers submit service requests, a manager assigns them to technicians, and technicians move them through the workflow until they are completed.
 
 Built with Django 5.2, Django REST Framework and JWT authentication. It's documented with OpenAPI (Swagger UI and Redoc) and covered by a pytest suite.
